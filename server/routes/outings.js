@@ -29,7 +29,12 @@ router.get('/', async (req, res) => {
   const params = [req.userId, lat, lng];
   const where = [upcoming, canSee];
 
-  where.push(req.query.tab === 'friends' ? 'not o.is_public' : 'o.is_public');
+  // Explore: every upcoming outing the viewer may see (open to everyone, shared by friends, or
+  // shared with one of their groups). Joined: only the ones they have joined, not ones they host.
+  if (req.query.tab === 'joined') {
+    where.push(`o.host_id <> $1 and exists (select 1 from outing_members jm
+      where jm.outing_id = o.id and jm.user_id = $1 and jm.status = 'joined')`);
+  }
   if (TIME_FILTERS[req.query.time]) where.push(`(${TIME_FILTERS[req.query.time]})`);
   if (CATEGORIES.includes(req.query.category)) {
     params.push(req.query.category);

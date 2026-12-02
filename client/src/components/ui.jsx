@@ -111,7 +111,7 @@ export function BackLink({ to, onClick, children }) {
   return <button type="button" onClick={onClick} className={classes}>{inner}</button>;
 }
 
-/** Segmented control ("Explore | Friends & Groups", "Hosted | Joined"). */
+/** Segmented control ("Explore | Joined Events", "Hosted | Joined"). */
 export function Tabs({ value, onChange, options, label }) {
   return (
     <div role="tablist" aria-label={label} className="inline-flex gap-1 self-start rounded-xl border border-line bg-surface p-1">

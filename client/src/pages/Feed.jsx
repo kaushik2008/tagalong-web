@@ -28,7 +28,7 @@ export default function Feed() {
   const [params, setParams] = useSearchParams();
   const { coords, error: geoError, request } = useCoords();
 
-  const tab = params.get('tab') === 'friends' ? 'friends' : 'explore';
+  const tab = params.get('tab') === 'joined' ? 'joined' : 'explore';
   const time = params.get('time') || '';
   const category = params.get('category') || '';
   const friendsGoing = params.get('friendsGoing') === '1';
@@ -62,13 +62,13 @@ export default function Feed() {
     <>
       <PageHeader
         title="What's happening"
-        subtitle={`Hi ${firstName(user.name)} · ${data ? plural(outings.length, 'open outing') : 'Loading outings'}${coords ? ' near you' : ''}`}
+        subtitle={`Hi ${firstName(user.name)} · ${data ? (tab === 'joined' ? `${plural(outings.length, 'outing')} joined` : plural(outings.length, 'open outing')) : 'Loading outings'}${coords ? ' near you' : ''}`}
       >
         <Tabs
           label="Feed"
           value={tab}
-          onChange={(value) => set('tab', value === 'friends' ? 'friends' : '')}
-          options={[{ value: 'explore', label: 'Explore' }, { value: 'friends', label: 'Friends & Groups' }]}
+          onChange={(value) => set('tab', value === 'joined' ? 'joined' : '')}
+          options={[{ value: 'explore', label: 'Explore' }, { value: 'joined', label: 'Joined Events' }]}
         />
         <Button variant="secondary" onClick={toggleSort} aria-pressed={byDistance}>
           {byDistance ? 'Sort: Nearest' : 'Sort: Soonest'}
@@ -96,17 +96,17 @@ export default function Feed() {
       <LoadState loading={loading} error={error} onRetry={reload} />
       {data && outings.length > 0 ? <CardGrid outings={outings} /> : null}
       {data && outings.length === 0 ? (
-        <EmptyState title={filtered ? 'No outings match those filters' : tab === 'friends' ? 'Nothing from your friends or groups yet' : 'No open outings right now'}>
+        <EmptyState title={filtered ? 'No outings match those filters' : tab === 'joined' ? "You haven't joined any outings yet" : 'No open outings right now'}>
           <p className="text-[15px] text-muted">
             {filtered
               ? 'Try a different time or category, or post the plan yourself.'
-              : tab === 'friends'
-                ? 'Add friends or join a group to see outings shared just with you.'
+              : tab === 'joined'
+                ? 'Outings you join show up here until they are over. Find one in Explore and tap Join.'
                 : 'Be the first: post a plan and let people tag along.'}
           </p>
           <div className="flex flex-wrap gap-3">
-            {filtered ? <Button variant="small-secondary" onClick={() => setParams(tab === 'friends' ? { tab } : {}, { replace: true })}>Clear filters</Button> : null}
-            {!filtered && tab === 'friends' ? <Button variant="small-secondary" to="/groups">Find a group</Button> : null}
+            {filtered ? <Button variant="small-secondary" onClick={() => setParams(tab === 'joined' ? { tab } : {}, { replace: true })}>Clear filters</Button> : null}
+            {!filtered && tab === 'joined' ? <Button variant="small-secondary" onClick={() => setParams({}, { replace: true })}>Browse Explore</Button> : null}
             <Button variant="small-primary" to="/new">+ Post an outing</Button>
           </div>
         </EmptyState>
