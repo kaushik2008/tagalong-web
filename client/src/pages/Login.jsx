@@ -146,7 +146,9 @@ export default function Login() {
                 <Button type="submit" variant="small-primary" disabled={busy}>Sign in</Button>
               </div>
               <p className="text-[13px] text-muted">
-                Seeded demo accounts: kaushik, maya, jordan, priya, alex, sam, dev, ana, ben, chloe, noah, lily (all @berkeley.edu).
+                {config.demoData
+                  ? 'Seeded demo accounts: kaushik, maya, jordan, priya, alex, sam, dev, ana, ben, chloe, noah, lily (all @berkeley.edu).'
+                  : 'Any @berkeley.edu address works. A new one starts with an empty profile.'}
               </p>
             </form>
           ) : null}

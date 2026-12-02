@@ -25,6 +25,7 @@ publicRouter.get('/config', (req, res) => {
   res.json({
     googleClientId: process.env.GOOGLE_CLIENT_ID || null,
     devLogin: devLoginEnabled(),
+    demoData: !process.env.DATABASE_URL, // the in-memory dev database comes with demo accounts
     supabaseUrl: process.env.SUPABASE_URL || null,
     supabaseAnonKey: process.env.SUPABASE_ANON_KEY || null,
   });

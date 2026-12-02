@@ -7,6 +7,8 @@ A Berkeley-only board where students post outings (a Target run, lunch at Crossr
 - **Database:** PostgreSQL on Supabase (an in-memory Postgres is used for local dev)
 - **Sign-in:** Google Identity, limited to `@berkeley.edu`, checked on the server
 
+**Live:** https://tagalong-drab.vercel.app (sign in with a `@berkeley.edu` Google account)
+
 ## Run it locally
 
 Needs Node 20.6 or newer.
@@ -47,7 +49,7 @@ Copy `.env.example` to `.env`. Every value is optional for local dev. Secrets li
 
 | Variable | What it is for |
 | --- | --- |
-| `DATABASE_URL` | Supabase Postgres connection string (use the pooled one, port 6543). Without it, local dev uses PGlite. |
+| `DATABASE_URL` | Supabase Postgres connection string. Use the "Transaction pooler" one (`...pooler.supabase.com:6543`): the direct `db.<project>.supabase.co` host is IPv6-only and is not reachable from Vercel or from many home networks. Without it, local dev uses PGlite. |
 | `JWT_SECRET` | Signs session tokens. Required in production. Use the Supabase JWT secret if you want Realtime. |
 | `GOOGLE_CLIENT_ID` | Turns on "Continue with Google". The server verifies the ID token and rejects any account that is not `@berkeley.edu`. |
 | `GOOGLE_PLACES_API_KEY` | Not needed. Place search is free by default: OpenStreetMap data through [Photon](https://photon.komoot.io), no key or account, called from the server and cached, with campus spots from a built-in list on top. Set this only to use Google Places (New) instead. Typing any free-text place always works. |
@@ -100,4 +102,4 @@ Built: F1 sign-in and first-login profile, F2 posting (visibility, expected size
 
 Not built: the map view (F8), which the PRD marks as not implemented.
 
-Not yet tried against the real services, because that needs accounts and keys: Google sign-in, Supabase Postgres, Supabase Realtime, the optional Google Places path and the Vercel deploy. All of the app's own behaviour was exercised locally on PGlite, which is real Postgres compiled to WebAssembly and runs the same SQL.
+Checked against real Supabase Postgres (through the IPv4 transaction pooler) as well as locally on PGlite, which is real Postgres compiled to WebAssembly and runs the same SQL. Not yet tried, because they need a browser sign-in or a deploy: Google sign-in, Supabase Realtime, the optional Google Places path and the Vercel deploy.
