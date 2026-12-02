@@ -30,6 +30,7 @@ function Checkbox({ checked, onChange, children }) {
 /** "Where": free text, with suggestions from /api/places that also fill in latitude/longitude. */
 function PlaceField({ value, onChange }) {
   const [results, setResults] = useState([]);
+  const [source, setSource] = useState(null);
   const [open, setOpen] = useState(false);
   const typed = useRef(false);
 
@@ -40,7 +41,7 @@ function PlaceField({ value, onChange }) {
     const controller = new AbortController();
     const timer = setTimeout(() => {
       api(`/places${qs({ q: term })}`, { signal: controller.signal })
-        .then((data) => { setResults(data.places || []); setOpen(true); })
+        .then((data) => { setResults(data.places || []); setSource(data.source); setOpen(true); })
         .catch(() => {});
     }, 250);
     return () => { clearTimeout(timer); controller.abort(); };
@@ -85,6 +86,15 @@ function PlaceField({ value, onChange }) {
               </button>
             </li>
           ))}
+          {source === 'osm' ? (
+            <li className="px-[14px] pb-1 pt-2 text-[11px] text-muted">
+              Place search ©{' '}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline" onMouseDown={(e) => e.preventDefault()}>
+                OpenStreetMap
+              </a>{' '}
+              contributors
+            </li>
+          ) : null}
         </ul>
       ) : null}
     </div>

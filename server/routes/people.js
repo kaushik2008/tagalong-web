@@ -262,23 +262,92 @@ async function googlePlaces(term, key) {
   }));
 }
 
-// GET /api/places?q= — proxy to Google Places so the API key stays on the server.
-// Results are cached; without a key (or if Google fails) it falls back to a built-in Berkeley list.
+// Free search on OpenStreetMap data through Photon (https://photon.komoot.io): no key, no account.
+// It is a shared public server, so requests are debounced in the form and cached here.
+// PHOTON_URL can point at a self-hosted Photon instead.
+const PHOTON_URL = process.env.PHOTON_URL || 'https://photon.komoot.io/api/';
+const BAY_AREA_BBOX = '-123.2,36.9,-121.4,38.4'; // minLng,minLat,maxLng,maxLat: Santa Cruz to Napa
+const OSM_NOISE = new Set(['bus_stop', 'parking', 'parking_entrance', 'parking_space', 'bicycle_parking']);
+
+async function osmPlaces(term) {
+  const url = new URL(PHOTON_URL);
+  url.search = new URLSearchParams({
+    q: term,
+    lat: String(BERKELEY.lat), // results near campus rank first
+    lon: String(BERKELEY.lng),
+    bbox: BAY_AREA_BBOX,
+    limit: '12',
+    lang: 'en',
+  }).toString();
+  const response = await fetch(url, { signal: AbortSignal.timeout(4000) });
+  if (!response.ok) throw new Error(`Photon ${response.status}`);
+  const data = await response.json();
+  const seen = new Set();
+  const places = [];
+  for (const feature of data.features || []) {
+    const p = feature.properties || {};
+    const [lng, lat] = feature.geometry?.coordinates || [];
+    if (OSM_NOISE.has(p.osm_value) || !Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+    const street = [p.housenumber, p.street].filter(Boolean).join(' ');
+    const name = p.name || street;
+    if (!name) continue;
+    const address = [p.name ? street : '', p.city || p.county].filter(Boolean).join(', ');
+    const dedupe = `${name}|${address}`.toLowerCase();
+    if (seen.has(dedupe)) continue;
+    seen.add(dedupe);
+    places.push({ name, address, lat, lng });
+  }
+  // Keep Photon's relevance order, but list places around campus before the rest of the Bay Area.
+  const near = (place) => kmApart(place, BERKELEY) <= 8;
+  return [...places.filter(near), ...places.filter((place) => !near(place))];
+}
+
+// Rough distance, fine at city scale.
+function kmApart(a, b) {
+  const dLat = (a.lat - b.lat) * 111;
+  const dLng = (a.lng - b.lng) * 111 * Math.cos((a.lat * Math.PI) / 180);
+  return Math.hypot(dLat, dLng);
+}
+
+async function cached(cacheKey, load) {
+  if (!placeCache.has(cacheKey)) {
+    if (placeCache.size > 500) placeCache.clear();
+    placeCache.set(cacheKey, await load());
+  }
+  return placeCache.get(cacheKey);
+}
+
+// GET /api/places?q= — place search for the "Where" field. Called from the server so any API key
+// stays here, and cached. Order of preference:
+//   1. Google Places, only if GOOGLE_PLACES_API_KEY is set
+//   2. OpenStreetMap (free, the default), with campus spots from the built-in list on top
+//   3. the built-in Berkeley list alone, if the search service cannot be reached
 placesRouter.get('/', async (req, res) => {
   const term = String(req.query.q || '').trim().slice(0, 80);
   if (term.length < 2) return res.json({ places: [], source: 'none' });
+  const cacheKey = term.toLowerCase();
   const key = process.env.GOOGLE_PLACES_API_KEY;
   if (key) {
-    const cacheKey = term.toLowerCase();
     try {
-      if (!placeCache.has(cacheKey)) {
-        if (placeCache.size > 500) placeCache.clear();
-        placeCache.set(cacheKey, await googlePlaces(term, key));
-      }
-      return res.json({ places: placeCache.get(cacheKey), source: 'google' });
+      return res.json({ places: await cached(`google:${cacheKey}`, () => googlePlaces(term, key)), source: 'google' });
     } catch (err) {
       console.warn('[places]', err.message);
     }
+  }
+  // Campus names students actually use ("Unit 2 lounge", "Crossroads") are not all on the map.
+  const local = searchLocalPlaces(term, 3);
+  try {
+    const osm = await cached(`osm:${cacheKey}`, () => osmPlaces(term));
+    // Drop a map result only when it is the same spot as a built-in one, not just the same name:
+    // other branches of a chain should still show up.
+    const sameSpot = (a, b) => {
+      const [x, y] = [a.name.toLowerCase(), b.name.toLowerCase()];
+      return (x.includes(y) || y.includes(x)) && kmApart(a, b) < 0.3; // "IKEA" vs "IKEA Emeryville"
+    };
+    const places = [...local, ...osm.filter((p) => !local.some((l) => l.lat != null && sameSpot(p, l)))].slice(0, 6);
+    return res.json({ places, source: 'osm' });
+  } catch (err) {
+    console.warn('[places]', err.message);
   }
   res.json({ places: searchLocalPlaces(term), source: 'local' });
 });

@@ -50,7 +50,8 @@ Copy `.env.example` to `.env`. Every value is optional for local dev. Secrets li
 | `DATABASE_URL` | Supabase Postgres connection string (use the pooled one, port 6543). Without it, local dev uses PGlite. |
 | `JWT_SECRET` | Signs session tokens. Required in production. Use the Supabase JWT secret if you want Realtime. |
 | `GOOGLE_CLIENT_ID` | Turns on "Continue with Google". The server verifies the ID token and rejects any account that is not `@berkeley.edu`. |
-| `GOOGLE_PLACES_API_KEY` | Place search through Google Places (New), called from the server and cached. Without it, search uses a built-in list of Berkeley places. Typing any free-text place always works. |
+| `GOOGLE_PLACES_API_KEY` | Not needed. Place search is free by default: OpenStreetMap data through [Photon](https://photon.komoot.io), no key or account, called from the server and cached, with campus spots from a built-in list on top. Set this only to use Google Places (New) instead. Typing any free-text place always works. |
+| `PHOTON_URL` | Optional: a self-hosted Photon server instead of the public one. |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Turn on Supabase Realtime for the attendee list. Without them the app polls. |
 | `ALLOW_DEV_LOGIN` | The email-only sign-in is on outside production. Set to `true` to keep it on a deployed preview. |
 
@@ -58,7 +59,7 @@ Copy `.env.example` to `.env`. Every value is optional for local dev. Secrets li
 
 1. Create a Supabase project. Put its connection string in `.env` as `DATABASE_URL` and run `npm run db:setup` (or `npm run db:seed` for demo data).
 2. In Google Cloud, create an OAuth client ID of type "Web application". Add your Vercel URL and `http://localhost:5173` as authorized JavaScript origins.
-3. Import the repo in Vercel with this folder as the root directory. Set `DATABASE_URL`, `JWT_SECRET`, `GOOGLE_CLIENT_ID` and, if you want them, `GOOGLE_PLACES_API_KEY`, `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
+3. Import the repo in Vercel with this folder as the root directory. Set `DATABASE_URL`, `JWT_SECRET`, `GOOGLE_CLIENT_ID` and, if you want Realtime, `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
 4. Optional, for Realtime: run `supabase/realtime.sql` in the Supabase SQL editor and set `JWT_SECRET` to the project's JWT secret.
 
 `vercel.json` sends `/api/*` to `api/index.js` (the Express app) and everything else to the built React app.
@@ -99,4 +100,4 @@ Built: F1 sign-in and first-login profile, F2 posting (visibility, expected size
 
 Not built: the map view (F8), which the PRD marks as not implemented.
 
-Not yet tried against the real services, because that needs accounts and keys: Google sign-in, Supabase Postgres, Supabase Realtime, Google Places and the Vercel deploy. All of the app's own behaviour was exercised locally on PGlite, which is real Postgres compiled to WebAssembly and runs the same SQL.
+Not yet tried against the real services, because that needs accounts and keys: Google sign-in, Supabase Postgres, Supabase Realtime, the optional Google Places path and the Vercel deploy. All of the app's own behaviour was exercised locally on PGlite, which is real Postgres compiled to WebAssembly and runs the same SQL.
