@@ -66,6 +66,8 @@ Copy `.env.example` to `.env`. Every value is optional for local dev. Secrets li
 
 `vercel.json` sends `/api/*` to `api/index.js` (the Express app) and everything else to the built React app.
 
+Pushes to `main` deploy automatically through `.github/workflows/deploy.yml`, which runs `vercel deploy --prod` with three repository secrets: `VERCEL_TOKEN` (a Vercel access token), `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`.
+
 ## How it is put together
 
 ```
