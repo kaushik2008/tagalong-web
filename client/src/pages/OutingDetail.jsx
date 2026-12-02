@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import FriendAction from '../components/FriendAction.jsx';
 import Icon from '../components/Icon.jsx';
+import LocationMap from '../components/LocationMap.jsx';
 import { BackLink, Button, CategoryTag, ErrorNote, INPUT, ListRow, LoadState, Panel, RowAction } from '../components/ui.jsx';
 import { api } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
@@ -66,6 +67,7 @@ export default function OutingDetail() {
   const cancelled = outing.status === 'cancelled';
   const over = new Date(outing.starts_at).getTime() < Date.now() - 2 * 3600000;
   const full = outing.hard_limit && outing.going_count >= outing.expected_size;
+  const hasCoords = Number.isFinite(outing.lat) && Number.isFinite(outing.lng);
 
   const run = async (fn) => {
     setBusy(true);
@@ -114,8 +116,13 @@ export default function OutingDetail() {
       <BackLink to="/">Back to feed</BackLink>
       <div className="flex flex-col items-start gap-8 xl:flex-row">
         <div className="flex w-full min-w-0 flex-1 flex-col gap-5">
-          <div className="flex h-[220px] w-full items-center justify-center overflow-hidden rounded-2xl bg-map-land sm:h-[360px]" role="img" aria-label={`Meeting place: ${outing.place_name}`}>
-            <span className="flex size-11 items-center justify-center rounded-full bg-navy"><Icon name="pin-22" /></span>
+          {/* The pin on plain green stays as the backdrop while the map loads, and is all there is
+              for a typed-in place that has no coordinates. */}
+          <div className="relative flex h-[220px] w-full items-center justify-center overflow-hidden rounded-2xl bg-map-land sm:h-[360px]">
+            <span className="flex size-11 items-center justify-center rounded-full bg-navy" role="img" aria-label={`Meeting place: ${outing.place_name}`}>
+              <Icon name="pin-22" />
+            </span>
+            {hasCoords ? <LocationMap lat={outing.lat} lng={outing.lng} label={outing.place_name} /> : null}
           </div>
 
           <div className="flex flex-col items-start gap-2">

@@ -102,6 +102,8 @@ A few things worth knowing when reading the code:
 
 Built: F1 sign-in and first-login profile, F2 posting (visibility, expected size and hard limit, estimated cost, repeat days, edit, cancel), F3 categories, F4 feed with tabs, filters and sort, F5 join and leave with live counts, F6 private groups with invite codes and links, F7 profiles, F9 report, block and "approve requests", F10 friends.
 
-Not built: the map view (F8), which the PRD marks as not implemented.
+Each outing page shows its meeting place on an OpenStreetMap map (Leaflet, loaded on demand; outings with a typed-in place and no coordinates show a plain pin instead).
+
+Not built: the map view of the feed (F8), which the PRD marks as not implemented.
 
 Checked against real Supabase Postgres (through the IPv4 transaction pooler) as well as locally on PGlite, which is real Postgres compiled to WebAssembly and runs the same SQL. Not yet tried, because they need a browser sign-in or a deploy: Google sign-in, Supabase Realtime, the optional Google Places path and the Vercel deploy.
