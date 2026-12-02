@@ -62,7 +62,7 @@ export default function Feed() {
     <>
       <PageHeader
         title="What's happening"
-        subtitle={`Hi ${firstName(user.name)} · ${data ? (tab === 'joined' ? `${plural(outings.length, 'outing')} joined` : plural(outings.length, 'open outing')) : 'Loading outings'}${coords ? ' near you' : ''}`}
+        subtitle={`Hi ${firstName(user.name)} · ${data ? (tab === 'joined' ? `${plural(outings.length, 'outing')} you're going to` : plural(outings.length, 'open outing')) : 'Loading outings'}${coords ? ' near you' : ''}`}
       >
         <Tabs
           label="Feed"
@@ -101,7 +101,7 @@ export default function Feed() {
             {filtered
               ? 'Try a different time or category, or post the plan yourself.'
               : tab === 'joined'
-                ? 'Outings you join show up here until they are over. Find one in Explore and tap Join.'
+                ? 'Outings you join or host show up here until they are over. Find one in Explore and tap Join.'
                 : 'Be the first: post a plan and let people tag along.'}
           </p>
           <div className="flex flex-wrap gap-3">
